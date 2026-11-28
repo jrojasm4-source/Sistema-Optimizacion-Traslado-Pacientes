@@ -103,5 +103,47 @@ public class Main {
                 + resultado.getTiempoTotalMinutos() + " minutos");
         System.out.println();
         System.out.println("Ruta encontrada: " + ruta);
+
+        FloydWarshall floydWarshall = new FloydWarshall(grafo);
+        ResultadoFloydWarshall resultadoFloydWarshall =
+                floydWarshall.calcular();
+        int[][] matrizDistancias =
+                resultadoFloydWarshall.getMatrizDistancias();
+        String[] etiquetasHospitales = {
+            "Kennedy",
+            "Tunal",
+            "Militar",
+            "San Ignacio",
+            "Santa Fe",
+            "Cancerologia"
+        };
+
+        System.out.println();
+        System.out.println("==============================");
+        System.out.println("MATRIZ DE TIEMPOS MINIMOS");
+        System.out.println("==============================");
+        System.out.printf("%-20s", "");
+        for (String etiqueta : etiquetasHospitales) {
+            System.out.printf("%14s", etiqueta);
+        }
+        System.out.println();
+
+        for (int origenMatriz = 0;
+                origenMatriz < matrizDistancias.length;
+                origenMatriz++) {
+            System.out.printf(
+                    "%-20s",
+                    etiquetasHospitales[origenMatriz]);
+            for (int destinoMatriz = 0;
+                    destinoMatriz < matrizDistancias[origenMatriz].length;
+                    destinoMatriz++) {
+                int tiempo = matrizDistancias[origenMatriz][destinoMatriz];
+                String valor = tiempo == Integer.MAX_VALUE
+                        ? "INF"
+                        : Integer.toString(tiempo);
+                System.out.printf("%14s", valor);
+            }
+            System.out.println();
+        }
     }
 }
