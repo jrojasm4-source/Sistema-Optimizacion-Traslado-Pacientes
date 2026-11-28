@@ -1,7 +1,15 @@
+/**
+ * Ejecuta el caso de negocio de traslado prioritario de un paciente.
+ */
 public class Main {
 
+    /**
+     * Construye la red hospitalaria, busca el hospital especializado y
+     * presenta la ruta mínima para el paciente.
+     *
+     * @param args argumentos de línea de comandos
+     */
     public static void main(String[] args) {
-
         Grafo grafo = new Grafo();
 
         grafo.agregarHospital(
@@ -48,30 +56,52 @@ public class Main {
         grafo.agregarConexionBidireccional(4, 5, 5);
         grafo.agregarConexionBidireccional(2, 4, 14);
 
-        grafo.mostrarGrafo();
+        Hospital origen = grafo.getHospitales().get(0);
+        Paciente paciente = new Paciente(
+                1,
+                "Juan Perez",
+                "Infarto Agudo de Miocardio",
+                "Cardiologia",
+                origen);
 
-        System.out.println("\n===== PRUEBA DIJKSTRA =====");
+        Hospital destino = grafo.buscarHospitalPorEspecialidad(
+                paciente.getEspecialidadRequerida());
+        if (destino == null) {
+            throw new IllegalStateException(
+                    "No hay un hospital registrado para la especialidad "
+                            + paciente.getEspecialidadRequerida() + ".");
+        }
 
-Hospital origen = grafo.getHospitales().get(0);
-Hospital destino = grafo.getHospitales().get(2);
+        Dijkstra dijkstra = new Dijkstra(grafo);
+        ResultadoDijkstra resultado = dijkstra.calcularRuta(
+                paciente.getHospitalOrigen(),
+                destino);
 
-Dijkstra dijkstra = new Dijkstra(grafo);
+        StringBuilder ruta = new StringBuilder();
+        for (Hospital hospital : resultado.getCamino()) {
+            if (ruta.length() > 0) {
+                ruta.append(" -> ");
+            }
+            ruta.append(hospital.getNombre());
+        }
 
-ResultadoDijkstra resultado =
-        dijkstra.calcularRuta(origen, destino);
-
-System.out.println(
-        "Hospital origen: "
-                + origen.getNombre());
-
-System.out.println(
-        "Hospital destino: "
+        System.out.println("==================================");
+        System.out.println("TRASLADO DE PACIENTE PRIORITARIO");
+        System.out.println("==================================");
+        System.out.println();
+        System.out.println("Paciente: " + paciente.getNombre());
+        System.out.println("Diagnostico: " + paciente.getDiagnostico());
+        System.out.println("Especialidad requerida: "
+                + paciente.getEspecialidadRequerida());
+        System.out.println();
+        System.out.println("Hospital origen: "
+                + paciente.getHospitalOrigen().getNombre());
+        System.out.println("Hospital destino: "
                 + resultado.getHospitalDestino().getNombre());
-
-System.out.println(
-        "Tiempo total: "
-                + resultado.getTiempoTotalMinutos()
-                + " minutos");
-
+        System.out.println();
+        System.out.println("Tiempo estimado: "
+                + resultado.getTiempoTotalMinutos() + " minutos");
+        System.out.println();
+        System.out.println("Ruta encontrada: " + ruta);
     }
 }
